@@ -11,6 +11,76 @@ nothing stopping an agent from quietly burning API credits. The plugin packs
 the Unity knowledge into 13 focused skills, and wraps every Meshy call that
 costs money behind an explicit confirmation step.
 
+## Technology stack
+
+| Layer | Implementation and source |
+| --- | --- |
+| Plugin | Claude Code plugin/marketplace manifests, Markdown skills and review agents — [.claude-plugin/](.claude-plugin/) |
+| Meshy integration | Optional Node/npm MCP server plus Python REST fallback; the fallback uses `requests` and optional OS `keyring` storage — [DEPENDENCIES.md](DEPENDENCIES.md) |
+| Unity tooling | C# Editor import/postprocessing, validation and scene/prefab/texture scanners |
+| Asset interchange | Meshy task results such as GLB/FBX, textures, rigging/animation outputs and task metadata |
+| Validation | Python release validator and Unity EditMode test sources; editor compatibility must be checked against the target project |
+
+## Current uses
+
+- Turn an asset brief into an explicitly approved Meshy generation/refinement
+  task, poll it and download the produced assets.
+- Use the REST fallback for text/image generation, remesh, retexture, rigging
+  and animation when the MCP integration is unavailable.
+- Prepare Unity import settings, wrapper prefabs and health checks; use the
+  focused skills/review agents for game implementation and asset review.
+  Supported helper commands are defined in [meshy_client.py](tools/meshy_client.py);
+  the [changelog](CHANGELOG.md) records historical validation separately.
+
+## Projected uses
+
+A prospective downstream use is a consistent, production-ready asset library
+for a particular Unity game. That requires the project's art-direction,
+material, rigging, collision and performance review; generation alone does not
+provide that acceptance. Broader editor/render-pipeline coverage likewise
+requires testing the target versions. These are intended applications and
+validation goals, not a committed new-feature release schedule.
+
+## Project and file structure
+
+| Path | Purpose |
+| --- | --- |
+| [.claude-plugin/](.claude-plugin/) and [.mcp.json](.mcp.json) | Plugin discovery and optional MCP configuration |
+| [skills/](skills/) | Orchestrator and focused Unity/Meshy workflows |
+| [agents/](agents/) | Technical, art, performance and pipeline review roles |
+| [hooks/](hooks/) | Post-edit validation reminders |
+| [tools/](tools/) | REST client, credential helpers and release checks |
+| [Assets/Editor/MeshyPipeline/](Assets/Editor/MeshyPipeline/) | Unity import profiles, postprocessor and health scanners |
+| [Assets/Tests/EditMode/](Assets/Tests/EditMode/) | Unity helper test sources |
+| [Docs/AssetBriefs/](Docs/AssetBriefs/) | Asset-brief template |
+
+## Best practices
+
+- Agree on the asset brief and spending limit before each paid operation;
+  preserve the explicit `--confirm-spend` gate and record the task ID/results.
+- Keep `MESHY_API_KEY` in the environment or OS credential store, never in
+  scenes, prefabs, browser bundles or distributed player builds.
+- Put gameplay components on a wrapper prefab so reimporting a generated model
+  preserves them. Keep Humanoid mapping opt-in and inspect the actual rig.
+- Review scale, materials, colliders, missing scripts, animation and texture/mesh
+  budgets in the target Unity project using the
+  [visual-quality checklist](skills/unity-meshy-studio/references/visual-quality-checklist.md).
+- Follow [CONTRIBUTING.md](CONTRIBUTING.md): run
+  `python tools/validate_release.py` for package changes and exercise modified
+  Editor scripts in the intended Unity version.
+
+## References
+
+- [Dependencies](DEPENDENCIES.md) and [Python constraints](tools/requirements.txt):
+  runtime setup and optional integrations.
+- [Security](SECURITY.md): credential storage and distribution boundaries.
+- [Changelog](CHANGELOG.md): implemented features and recorded validation.
+- [Asset brief template](Docs/AssetBriefs/template.md) and
+  [visual-quality checklist](skills/unity-meshy-studio/references/visual-quality-checklist.md):
+  direction and acceptance criteria.
+- [Publishing checklist](PUBLISHING.md) and [contribution guide](CONTRIBUTING.md):
+  package verification and maintenance.
+
 ## Install
 
 ```
