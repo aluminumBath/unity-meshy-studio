@@ -37,6 +37,93 @@ you, prompts for the key without echoing it, verifies it against the balance
 endpoint, and stores it in your OS credential store. An exported
 `MESHY_API_KEY` always wins over the stored one.
 
+
+## How to use
+
+1. Install the plugin using the marketplace commands above, then start a new Claude Code
+   session in the Unity project you want to work on.
+2. Invoke `/unity-meshy-studio:unity-meshy-studio` and describe the intended asset or Unity
+   task, including the project's render pipeline and target platform.
+3. Review the proposed asset brief and generation operation. Approve each paid Meshy
+   operation when you are ready; the existing credit confirmation rules still apply.
+4. Poll the resulting task, download the completed asset, and follow the
+   [Unity import](#unity-import) steps to make a wrapper prefab.
+5. Run the editor validation tools on that prefab before adding it to a scene.
+
+For the Python helpers, use a source checkout so the paths in this README are explicit:
+
+```bash
+git clone https://github.com/aluminumBath/unity-meshy-studio.git
+cd unity-meshy-studio
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r tools/requirements.txt
+python tools/meshy_auth.py login
+```
+
+On Windows PowerShell use `.venv\Scripts\Activate.ps1` for activation.
+The login helper stores the key in the OS credential store; do not paste API keys into
+prompts or README files. Local plugin loading can be checked with
+`claude --plugin-dir /absolute/path/to/unity-meshy-studio`, as described in
+[PUBLISHING.md](PUBLISHING.md).
+
+## Example requests and responses
+
+**Example conversational request:**
+
+> Inspect this Unity project's render pipeline, then propose a stylized stone golem
+> asset brief and import plan. Show me the generation operation before spending credits.
+
+**Illustrative response:** a project-specific brief covering the pose, silhouette,
+textures, scale, and intended prefab components, followed by the proposed Meshy operation
+and an approval request. Asset generation happens only after the operation is approved;
+the exact wording depends on the project.
+
+**Read-only CLI request: check the connected Meshy account's balance.**
+
+```bash
+python tools/meshy_client.py balance
+```
+
+Illustrative JSON response; the number depends on your account:
+
+```json
+{"balance": 3742}
+```
+
+**Request: inspect a task you already created.** Substitute your returned task ID:
+
+```bash
+python tools/meshy_client.py task --kind text-to-3d --id TASK_ID
+```
+
+A completed task's response contains `"status": "SUCCEEDED"`; pending or failed tasks
+have different statuses. Download a completed task into the chosen Unity asset folder:
+
+```bash
+python tools/meshy_client.py download --kind text-to-3d --id TASK_ID \
+  --output /path/to/UnityProject/Assets/Art/Generated/Meshy/StoneGolem
+```
+
+The command prints downloaded filenames and saves sanitized `task.json` metadata.
+Available formats depend on that task. These examples are defined by
+[tools/meshy_client.py](tools/meshy_client.py); no new paid task is implied by the examples.
+
+## Deployment and locations
+
+Source/configuration reviewed **2026-12-18**. This repository is a locally installed
+plugin and Unity editor toolset, not a separately hosted web application.
+
+| Component | Location | Status / purpose |
+|---|---|---|
+| Canonical source | [aluminumBath/unity-meshy-studio](https://github.com/aluminumBath/unity-meshy-studio), branch `main` | Public source and marketplace installation target |
+| Plugin manifest / skills | [.claude-plugin/plugin.json](.claude-plugin/plugin.json), [skills/](skills/) | Manifest version `1.2.0` at this review; a user's installed version may differ |
+| Python helpers | [tools/](tools/) | Run from a local source checkout; dependencies in [tools/requirements.txt](tools/requirements.txt) |
+| Remote generation provider | [Meshy API](https://api.meshy.ai) | External provider used by the client; actual account/job state is queried at runtime |
+| Unity editor integration | [Assets/Editor/MeshyPipeline/](Assets/Editor/MeshyPipeline/) | Copy/import into the Unity project |
+| Generated files | Your selected output path, normally `Assets/Art/Generated/Meshy/<AssetName>/` inside the Unity project | Models, textures, previews, and task metadata are local project assets |
+| Release instructions | [PUBLISHING.md](PUBLISHING.md), [GitHub Releases](https://github.com/aluminumBath/unity-meshy-studio/releases) | Publishing procedure and release location; latest published artifact was not verified here |
+
 ## What generating an asset actually looks like
 
 Here's a real run. Preview generation cost 20 credits and took about 80
