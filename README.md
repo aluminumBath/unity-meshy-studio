@@ -316,3 +316,9 @@ start. Restart Claude Code and check `/plugin`.
 MIT licensed. Independent project — not affiliated with or endorsed by Unity
 Technologies, Anthropic, or Meshy. See `LICENSE`, `NOTICE.md`, `SECURITY.md`,
 and `DEPENDENCIES.md`. Contributions welcome; `CONTRIBUTING.md` is short.
+
+## About, Help, Guides and changelog
+
+Use Tools > Meshy > About & Help or the About & Help button in the validator. The utility window has About, Help, Changelog, Guides and Feedback tabs. Guides can open the existing validator alongside the instructions.
+
+The Guides tab provides three interactive walkthroughs with progress, Back/Next, finish and restart. Changelog shows recent Git commits bundled with the app, with an explicit history revision and offline snapshot fallback. See [APP_HELP.md](docs/APP_HELP.md) for generation hooks, packaging and validation.
