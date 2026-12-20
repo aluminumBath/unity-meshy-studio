@@ -16,6 +16,7 @@ namespace UnityMeshyStudio.Editor
 
         private void OnGUI()
         {
+            if (GUILayout.Button("About & Help")) MeshyAboutWindow.Open();
             targetAsset = EditorGUILayout.ObjectField("Model or Prefab", targetAsset, typeof(Object), false);
             using (new EditorGUI.DisabledScope(targetAsset == null))
             {
@@ -60,3 +61,4 @@ namespace UnityMeshyStudio.Editor
     }
 }
 #endif
+
